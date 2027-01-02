@@ -384,7 +384,7 @@ td:first-child {
   border-top: 1px solid var(--line);
 }
 
-/* ── ПЛОЩАДКИ ── */
+/* ── ПЛОЩАДКИ (кликабельные карточки) ── */
 .venues {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -560,7 +560,7 @@ a.venue:hover .vlink {
   text-align: center;
 }
 
-/* ── СПОНСОРЫ ── */
+/* ── СПОНСОРЫ (кликабельные карточки) ── */
 .partners {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -573,16 +573,37 @@ a.venue:hover .vlink {
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 4px 14px rgba(20, 40, 70, 0.05);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.25s, box-shadow 0.25s;
+  display: block;
+}
+
+.partner:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(20, 40, 70, 0.16);
 }
 
 .partner h3 {
   font-size: 17px;
   margin-bottom: 8px;
+  color: var(--ink);
 }
 
 .partner p {
   color: var(--muted);
   font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.partner .vlink {
+  color: var(--vk);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.partner:hover .vlink {
+  text-decoration: underline;
 }
 
 /* ── РЕЙТИНГИ: ПОИСК, ФИЛЬТРЫ, ПАГИНАЦИЯ ── */
