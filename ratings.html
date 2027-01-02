@@ -1,26 +1,318 @@
-<!DOCTYPE html><html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Рейтинги — Территория шахмат</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css">
+<style>
+.controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-box {
+  flex: 1;
+  min-width: 250px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 15px;
+  font-family: inherit;
+  transition: .2s;
+}
+.search-box:focus {
+  outline: none;
+  border-color: var(--vk);
+}
+.filter-btn {
+  padding: 12px 20px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .2s;
+  font-family: inherit;
+}
+.filter-btn:hover {
+  border-color: var(--vk);
+  color: var(--vk);
+}
+.filter-btn.active {
+  background: var(--vk);
+  color: #fff;
+  border-color: var(--vk);
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.page-btn {
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .2s;
+  min-width: 44px;
+  font-family: inherit;
+}
+.page-btn:hover {
+  border-color: var(--vk);
+  color: var(--vk);
+}
+.page-btn.active {
+  background: var(--vk);
+  color: #fff;
+  border-color: var(--vk);
+}
+.page-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.stats {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.positive {
+  color: #22c55e;
+  font-weight: 700;
+}
+.negative {
+  color: #ef4444;
+  font-weight: 700;
+}
+.neutral {
+  color: #6b7280;
+}
+.new-player {
+  background: #fff3cd !important;
+}
+</style>
+</head>
+<body>
+
 <header class="top"><div class="in">
 <a class="brand" href="index.html"><span class="crown">♛</span> Территория шахмат</a>
-<nav class="menu"><a href="index.html">Главная</a><a href="about.html">О нас</a>
-<a href="ratings.html" class="active">Рейтинги клуба</a><a href="photos.html">Фото мероприятий</a>
-<a href="studio.html">Шахматная студия</a><a href="support.html" class="cta">Поддержать проект</a></nav>
+<nav class="menu">
+  <a href="index.html">Главная</a>
+  <a href="about.html">О нас</a>
+  <a href="ratings.html" class="active">Рейтинги клуба</a>
+  <a href="photos.html">Фото мероприятий</a>
+  <a href="studio.html">Шахматная студия</a>
+  <a href="support.html" class="cta">Поддержать проект</a>
+</nav>
 </div></header>
-<div class="wrap"><section class="sec"><h2>Рейтинги клуба</h2>
-<p class="sub" id="upd">Загрузка…</p>
-<div class="two">
-<div class="card"><h3>♟ Рапид 10+5</h3><table id="rapid"><tr><th>#</th><th>Имя</th><th>Рейтинг</th><th>Игр</th></tr></table></div>
-<div class="card"><h3>♟ Блиц 5+3</h3><table id="blitz"><tr><th>#</th><th>Имя</th><th>Рейтинг</th><th>Игр</th></tr></table></div>
-</div></section>
-<footer class="foot">© Территория шахмат · Нижний Новгород</footer></div>
+
+<div class="wrap">
+<section class="sec">
+  <h2>Рейтинги клуба</h2>
+  <p class="sub" id="upd">Загрузка…</p>
+  
+  <div class="controls">
+    <input type="text" class="search-box" id="search" placeholder="🔍 Поиск по фамилии или имени...">
+    <button class="filter-btn active" data-format="blitz">♟ Блиц</button>
+    <button class="filter-btn" data-format="rapid">♟ Рапид</button>
+  </div>
+  
+  <div class="stats" id="stats">Загрузка...</div>
+  
+  <div class="card">
+    <table id="ratings-table">
+      <thead>
+        <tr>
+          <th data-sort="rank">#</th>
+          <th data-sort="name">Имя</th>
+          <th data-sort="rating">Рейтинг</th>
+          <th data-sort="change">Изм.</th>
+          <th data-sort="date">Последний турнир</th>
+        </tr>
+      </thead>
+      <tbody id="ratings-body"></tbody>
+    </table>
+  </div>
+  
+  <div class="pagination" id="pagination"></div>
+</section>
+
+<footer class="foot">© Территория шахмат · Нижний Новгород</footer>
+</div>
+
 <script>
-fetch('ratings.json').then(r=>r.json()).then(d=>{
-document.getElementById('upd').textContent='Обновлено: '+(d.updated||'—');
-const fill=(id,arr)=>{const t=document.getElementById(id);
-(arr||[]).forEach((p,i)=>{t.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+p.name+'</td><td>'+p.rating+'</td><td>'+p.games+'</td></tr>';});};
-fill('rapid',d.rapid);fill('blitz',d.blitz);
-}).catch(()=>document.getElementById('upd').textContent='Нет данных');
-</script></body></html>
+let allData = { blitz: [], rapid: [] };
+let currentFormat = 'blitz';
+let currentPage = 1;
+const perPage = 30;
+let filteredData = [];
+let sortField = 'rank';
+let sortAsc = true;
+
+// Загрузка данных
+fetch('ratings.json')
+  .then(r => r.json())
+  .then(data => {
+    allData = data;
+    document.getElementById('upd').textContent = 'Обновлено: ' + (data.updated || '—');
+    applyFilters();
+  })
+  .catch(() => {
+    document.getElementById('upd').textContent = 'Ошибка загрузки данных';
+  });
+
+// Фильтрация
+document.getElementById('search').addEventListener('input', () => {
+  currentPage = 1;
+  applyFilters();
+});
+
+// Переключение формата
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFormat = btn.dataset.format;
+    currentPage = 1;
+    applyFilters();
+  });
+});
+
+// Сортировка
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const field = th.dataset.sort;
+    if (sortField === field) {
+      sortAsc = !sortAsc;
+    } else {
+      sortField = field;
+      sortAsc = field === 'name';
+    }
+    applyFilters();
+  });
+});
+
+function applyFilters() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const data = allData[currentFormat] || [];
+  
+  filteredData = data.filter(p => 
+    p.name.toLowerCase().includes(search)
+  );
+  
+  // Сортировка
+  filteredData.sort((a, b) => {
+    let valA = a[sortField];
+    let valB = b[sortField];
+    if (typeof valA === 'string') {
+      valA = valA.toLowerCase();
+      valB = valB.toLowerCase();
+    }
+    if (valA < valB) return sortAsc ? -1 : 1;
+    if (valA > valB) return sortAsc ? 1 : -1;
+    return 0;
+  });
+  
+  renderTable();
+  renderPagination();
+  updateStats();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('ratings-body');
+  const start = (currentPage - 1) * perPage;
+  const end = start + perPage;
+  const pageData = filteredData.slice(start, end);
+  
+  tbody.innerHTML = pageData.map(p => {
+    const changeClass = p.movement === 'up' ? 'positive' : p.movement === 'down' ? 'negative' : 'neutral';
+    const newClass = p.rating === 1000 ? 'new-player' : '';
+    return `<tr class="${newClass}">
+      <td>${p.rank}</td>
+      <td>${p.name}</td>
+      <td>${p.rating}</td>
+      <td class="${changeClass}">${p.arrow} ${p.change_display}</td>
+      <td>${formatDate(p.date)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(filteredData.length / perPage);
+  const pagination = document.getElementById('pagination');
+  
+  if (totalPages <= 1) {
+    pagination.innerHTML = '';
+    return;
+  }
+  
+  let html = '';
+  
+  // Предыдущая
+  html += `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">←</button>`;
+  
+  // Номера страниц
+  const maxButtons = 7;
+  let startPage = Math.max(1, currentPage - 3);
+  let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+  
+  if (endPage - startPage < maxButtons - 1) {
+    startPage = Math.max(1, endPage - maxButtons + 1);
+  }
+  
+  if (startPage > 1) {
+    html += `<button class="page-btn" onclick="goToPage(1)">1</button>`;
+    if (startPage > 2) html += `<span class="page-btn" style="border:none;cursor:default">...</span>`;
+  }
+  
+  for (let i = startPage; i <= endPage; i++) {
+    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+  }
+  
+  if (endPage < totalPages) {
+    if (endPage < totalPages - 1) html += `<span class="page-btn" style="border:none;cursor:default">...</span>`;
+    html += `<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+  }
+  
+  // Следующая
+  html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">→</button>`;
+  
+  pagination.innerHTML = html;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderTable();
+  renderPagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStats() {
+  const total = filteredData.length;
+  const start = (currentPage - 1) * perPage + 1;
+  const end = Math.min(currentPage * perPage, total);
+  document.getElementById('stats').textContent = 
+    `Показано ${start}-${end} из ${total} игроков`;
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const parts = dateStr.split('-');
+  if (parts.length === 3) {
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+  return dateStr;
+}
+</script>
+
+</body>
+</html>
