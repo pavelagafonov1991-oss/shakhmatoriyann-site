@@ -49,4 +49,8 @@ td:first-child{color:var(--muted);font-weight:700;width:36px}
 .prose p{margin-bottom:14px;color:#2c3a48}
 .prose .quote{background:#f4f8fc;border:1px solid var(--line);border-left:4px solid var(--vk);border-radius:12px;padding:16px 18px;font-style:italic}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
-@media(max-width:760px){.cover h1{font-size:32px}.two{grid-template-columns:1fr}.ev{grid-template-columns:64px 1fr}.ev .ctrl{grid-column:2;justify-self:start}.menu{margin-left:0}}
+
+/* Площадки */
+.venues{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.venue{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(20,40,70,.06)}
+.vimg{height:180px;background:#e9eef4 center/cover no-repeat
