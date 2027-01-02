@@ -6,6 +6,27 @@
 <title>Фото мероприятий — Территория шахмат</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+/* Сетка галереи — плотная, под 30 фото */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.gitem{display:block;border-radius:12px;overflow:hidden;box-shadow:0 5px 14px rgba(20,40,70,.1);aspect-ratio:4/3;cursor:zoom-in;background:#e9eef4}
+.gitem img{width:100%;height:100%;object-fit:cover;transition:.25s;display:block}
+.gitem:hover img{transform:scale(1.06)}
+.gitem.hide{display:none}
+
+/* Лайтбокс */
+.lightbox{position:fixed;inset:0;background:rgba(8,15,25,.92);display:none;align-items:center;justify-content:center;z-index:100}
+.lightbox.open{display:flex}
+.lb-img{max-width:90vw;max-height:82vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);object-fit:contain}
+.lb-btn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:none;width:52px;height:52px;border-radius:50%;font-size:26px;cursor:pointer;display:grid;place-items:center;transition:.2s;backdrop-filter:blur(4px)}
+.lb-btn:hover{background:var(--vk)}
+.lb-prev{left:18px;top:50%;transform:translateY(-50%)}
+.lb-next{right:18px;top:50%;transform:translateY(-50%)}
+.lb-close{top:18px;right:18px;width:46px;height:46px;font-size:22px}
+.lb-counter{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.4);padding:7px 16px;border-radius:20px;font-size:14px;font-weight:600}
+.lb-cap{position:absolute;top:22px;left:50%;transform:translateX(-50%);color:#cdd9e6;font-size:14px;max-width:80vw;text-align:center}
+@media(max-width:600px){.lb-prev,.lb-next{width:44px;height:44px;font-size:22px}.gallery{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}}
+</style>
 </head>
 <body>
 
@@ -24,22 +45,120 @@
 <div class="wrap">
   <section class="sec">
     <h2>Фото мероприятий</h2>
-    <p class="sub">Снимки с турниров на наших площадках — Территория Эмоций, Молодой Нижний, библиотека им. А.С. Попова.</p>
-    
-    <div class="gallery">
-      <a class="gitem" href="img/photo1.jpg" target="_blank"><img src="img/photo1.jpg" alt="Турнир"></a>
-      <a class="gitem" href="img/photo2.jpg" target="_blank"><img src="img/photo2.jpg" alt="Турнир"></a>
-      <a class="gitem" href="img/photo3.jpg" target="_blank"><img src="img/photo3.jpg" alt="Турнир"></a>
-      <a class="gitem" href="img/photo4.jpg" target="_blank"><img src="img/photo4.jpg" alt="Турнир"></a>
-      <a class="gitem" href="img/photo5.jpg" target="_blank"><img src="img/photo5.jpg" alt="Турнир"></a>
-      <a class="gitem" href="img/photo6.jpg" target="_blank"><img src="img/photo6.jpg" alt="Турнир"></a>
-    </div>
-    
-    <a class="btn p" href="https://vk.ru/albums-227289357" target="_blank">Весь альбом во ВКонтакте →</a>
+    <p class="sub">Нажмите на фото, чтобы открыть на весь экран и листать стрелками ← →.</p>
+
+    <div class="gallery" id="gallery"></div>
+
+    <a class="btn p" href="https://vk.ru/albums-227289357" target="_blank" rel="noopener">Весь альбом во ВКонтакте →</a>
   </section>
-  
+
   <footer class="foot">© Территория шахмат · Нижний Новгород</footer>
 </div>
+
+<!-- Лайтбокс -->
+<div class="lightbox" id="lightbox">
+  <span class="lb-cap" id="lbCap"></span>
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Закрыть">✕</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Назад">‹</button>
+  <img class="lb-img" id="lbImg" src="" alt="">
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Вперёд">›</button>
+  <div class="lb-counter" id="lbCount"></div>
+</div>
+
+<script>
+// ===== СПИСОК ФОТО =====
+// Подгрузите в папку img/ файлы photo1.jpg ... photo30.jpg.
+// Если фото меньше 30 — удалите лишние строки (пустые плитки скроются сами).
+const photos = [
+  "photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg","photo5.jpg",
+  "photo6.jpg","photo7.jpg","photo8.jpg","photo9.jpg","photo10.jpg",
+  "photo11.jpg","photo12.jpg","photo13.jpg","photo14.jpg","photo15.jpg",
+  "photo16.jpg","photo17.jpg","photo18.jpg","photo19.jpg","photo20.jpg",
+  "photo21.jpg","photo22.jpg","photo23.jpg","photo24.jpg","photo25.jpg",
+  "photo26.jpg","photo27.jpg","photo28.jpg","photo29.jpg","photo30.jpg"
+];
+
+// ===== РЕНДЕР СЕТКИ =====
+const gallery = document.getElementById('gallery');
+photos.forEach((file, i) => {
+  const a = document.createElement('a');
+  a.className = 'gitem';
+  a.dataset.index = i;
+  const img = document.createElement('img');
+  img.src = 'img/' + file;
+  img.alt = 'Фото ' + (i + 1);
+  img.loading = 'lazy';
+  img.onerror = () => a.classList.add('hide'); // скрываем, если файла нет
+  a.appendChild(img);
+  a.addEventListener('click', () => openLightbox(i));
+  gallery.appendChild(a);
+});
+
+// ===== ЛАЙТБОКС =====
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+const lbCount = document.getElementById('lbCount');
+const lbCap = document.getElementById('lbCap');
+let current = 0;
+
+function visibleList() {
+  // только реально загруженные плитки
+  return photos
+    .map((f, i) => ({ f, i }))
+    .filter(o => {
+      const tile = gallery.querySelector(`[data-index="${o.i}"] img`);
+      return tile && tile.complete && tile.naturalWidth > 0;
+    });
+}
+
+function openLightbox(i) {
+  current = i;
+  render();
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function render() {
+  lbImg.src = 'img/' + photos[current];
+  const list = visibleList();
+  const pos = list.findIndex(o => o.i === current) + 1;
+  lbCount.textContent = pos + ' / ' + list.length;
+  lbCap.textContent = 'Территория шахмат · фото ' + (current + 1);
+}
+function step(dir) {
+  const list = visibleList();
+  if (!list.length) return;
+  let idx = list.findIndex(o => o.i === current);
+  idx = (idx + dir + list.length) % list.length; // цикл
+  current = list[idx].i;
+  render();
+}
+
+document.getElementById('lbClose').onclick = closeLightbox;
+document.getElementById('lbPrev').onclick = () => step(-1);
+document.getElementById('lbNext').onclick = () => step(1);
+lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+
+// Клавиатура
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+
+// Свайп на телефоне
+let sx = 0;
+lb.addEventListener('touchstart', e => sx = e.changedTouches[0].screenX, {passive:true});
+lb.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - sx;
+  if (dx > 50) step(-1);
+  else if (dx < -50) step(1);
+}, {passive:true});
+</script>
 
 </body>
 </html>
